@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yarn Count Calculator</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --accent:#16a34a;
+      --muted:#6b7280;
+      --radius:12px;
+      font-family: "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg, #ecfdf5 0%, var(--bg) 100%);
+      padding:24px;
+    }
+    .card{
+      width:100%;
+      max-width:720px;
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow: 0 10px 30px rgba(16,24,40,0.08);
+      padding:28px;
+      text-align:left;
+    }
+    .top-credit{
+      text-align:center;
+      font-size:18px;
+      font-weight:600;
+      color:#065f46;
+      margin-bottom:14px;
+    }
+    h1{margin:0 0 8px 0; font-size:20px}
+    p.lead{margin:0 0 18px 0; color:var(--muted);}
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+      gap:12px;
+      margin-bottom:16px;
+    }
+    label{
+      display:block;
+      font-size:13px;
+      color:#111827;
+      margin-bottom:6px;
+    }
+    input, select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #e6e9ef;
+      font-size:15px;
+      outline:none;
+    }
+    .row{
+      display:flex;
+      gap:8px;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+    button{
+      padding:10px 14px;
+      border-radius:10px;
+      border:0;
+      cursor:pointer;
+      font-size:15px;
+    }
+    .btn-primary{ background:var(--accent); color:white; box-shadow: 0 6px 18px rgba(22,163,74,0.18); }
+    .btn-ghost{ background:transparent; color:var(--accent); border:1px solid rgba(22,163,74,0.14); }
+    .result{
+      background:#f8fafc;
+      border:1px dashed #e6eefc;
+      padding:14px;
+      border-radius:10px;
+      margin-top:10px;
+      font-size:16px;
+    }
+    .small{ font-size:13px; color:var(--muted); }
+    .formula{ margin-top:8px; font-weight:600; color:#0f172a; }
+    footer.small{ margin-top:12px; color:var(--muted) }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="top-credit">🧵 AI Expert ~ Md Morshed Alam 🧵</div>
+
+    <h1>Yarn Count Calculator</h1>
+    <p class="lead">Weight (g) ও Length (m) দিয়ে Yarn Count হিসাব করুন। সিস্টেম বেছে নিন (Tex/Denier)।</p>
+
+    <div class="grid">
+      <div>
+        <label for="weight">Weight (g)</label>
+        <input id="weight" type="number" step="any" min="0" placeholder="উদাহরণ: 50" />
+      </div>
+
+      <div>
+        <label for="length">Length (m)</label>
+        <input id="length" type="number" step="any" min="0" placeholder="উদাহরণ: 1000" />
+      </div>
+
+      <div>
+        <label for="system">System</label>
+        <select id="system">
+          <option value="tex">Tex</option>
+          <option value="denier">Denier</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="calc" class="btn-primary">হিসাব করুন</button>
+      <button id="clear" class="btn-ghost">রিসেট</button>
+    </div>
+
+    <div id="output" class="result" aria-live="polite">
+      ফলাফল এখানে দেখাবে।
+    </div>
+
+    <div class="formula small">
+      Tex সূত্র: <code>(Weight × 1000) ÷ Length</code><br>
+      Denier সূত্র: <code>(Weight × 9000) ÷ Length</code>
+    </div>
+  </main>
+
+  <script>
+    const weightEl = document.getElementById('weight');
+    const lengthEl = document.getElementById('length');
+    const systemEl = document.getElementById('system');
+    const calcBtn  = document.getElementById('calc');
+    const clearBtn = document.getElementById('clear');
+    const output   = document.getElementById('output');
+
+    function formatNumber(n){
+      return Number.isFinite(n) ? parseFloat(n.toFixed(3)).toString() : n;
+    }
+
+    function calculateCount(){
+      const w = parseFloat(weightEl.value);
+      const l = parseFloat(lengthEl.value);
+      const sys = systemEl.value;
+
+      if (Number.isNaN(w) || Number.isNaN(l) || l <= 0){
+        output.innerHTML = '<strong style="color:#b91c1c">ত্রুটি:</strong> অনুগ্রহ করে সঠিক Weight ও Length দিন।';
+        return;
+      }
+
+      let result = 0;
+      let unit = "";
+
+      if(sys === "tex"){
+        result = (w * 1000) / l;
+        unit = "Tex";
+      } else if(sys === "denier"){
+        result = (w * 9000) / l;
+        unit = "Denier";
+      }
+
+      output.innerHTML = `
+        <div><strong>ফলাফল:</strong></div>
+        <div>Weight = ${w} g, Length = ${l} m</div>
+        <div>System = ${unit}</div>
+        <hr />
+        <div>Yarn Count = <strong>${formatNumber(result)} ${unit}</strong></div>
+      `;
+    }
+
+    calcBtn.addEventListener('click', calculateCount);
+
+    clearBtn.addEventListener('click', () => {
+      weightEl.value = '';
+      lengthEl.value = '';
+      output.innerHTML = 'ফলাফল এখানে দেখাবে।';
+      weightEl.focus();
+    });
+  </script>
+</body>
+</html>
